@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5ef">
+  <title>Vue 模板双向转换 · Roundtrip</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 44 44" width="38" height="38" fill="none" aria-hidden="true">
+          <rect width="44" height="44" rx="12" fill="#0c5c47"/>
+          <path d="M9 20v-2a6 6 0 0 1 6-6h17l-5-5m5 5-5 5M35 24v2a6 6 0 0 1-6 6H12l5 5m-5-5 5-5" stroke="#eeffc7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <strong>Roundtrip</strong><span class="tech">Vue 3 + TypeScript</span>
+      </div>
+      <button id="transfer" class="plain">导入或导出快照 <span aria-hidden="true">↗</span></button>
+    </header>
+    <section class="heading">
+      <div>
+        <h1>Vue 模板双向转换</h1>
+        <p>改动渲染后的文字，查看从 HTML 读回的 JSON。</p>
+      </div>
+      <div class="switch" role="group" aria-label="示例数据">
+        <button id="original" aria-pressed="true">原题示例</button>
+        <button id="nested" aria-pressed="false">嵌套与转义</button>
+      </div>
+    </section>
+    <div class="stage">
+      <section class="panel editor" aria-labelledby="left-title">
+        <div class="heading-row">
+          <h2 id="left-title">渲染结果</h2>
+          <button id="reset" class="plain">↺ 还原</button>
+        </div>
+        <div class="preview-pad">
+          <div id="preview" aria-label="Vue 渲染预览"></div>
+        </div>
+        <div class="controls">
+          <div class="label-row"><label for="field">选择字段</label><span id="type"></span></div>
+          <select id="field"></select>
+          <div class="label-row"><label for="value">修改页面上的值</label><span id="hint"></span></div>
+          <textarea id="value" rows="2" spellcheck="false" placeholder="输入新值"></textarea>
+          <div id="feedback" role="status"></div>
+        </div>
+        <div class="checks">
+          <div><span id="template-check" class="mark">✓</span><span id="template-result">模板逐字一致</span></div>
+          <div><span id="data-check" class="mark">✓</span><span id="data-result">数据逐项一致</span></div>
+        </div>
+      </section>
+      <section class="panel output" aria-label="转换结果">
+        <div class="tabs" role="group" aria-label="选择要查看的内容">
+          <button data-tab="json" aria-pressed="true">反向 JSON</button>
+          <button data-tab="vue" aria-pressed="false">Vue 模板</button>
+          <button data-tab="html" aria-pressed="false">HTML 快照</button>
+          <button data-tab="source" aria-pressed="false">输入</button>
+        </div>
+        <div class="code-bar">
+          <span id="filename">restored.json</span>
+          <button id="copy" class="plain">复制</button>
+        </div>
+        <pre id="code" tabindex="0" aria-label="输出代码"></pre>
+        <div class="code-footer"><span id="caption"></span><span id="count"></span></div>
+      </section>
+    </div>
+    <details>
+      <summary>为什么还要保留一份 HTML 快照？</summary>
+      <p>同一个 <code>{{ age.value }}</code> 可以显示数字 18，也能显示字符串 “18”。单看模板无法分辨两者。</p>
+      <p>字段值只从页面文字读取，标签和启用的样式从渲染结果读取。快照的 <code>data-*</code> 属性补充字段顺序、类型、列表结构、id 和样式键名。关闭页面后，保留模板与快照仍能还原数据。</p>
+      <p>你可以导出一份快照，切换示例后再粘贴导入。读取时会校验标签、字段类型和模板结构。页面不会执行粘贴的模板或 HTML。</p>
+    </details>
+    <footer><a href="https://github.com/BetaSu/fe-hunter/issues/42" target="_blank" rel="noreferrer">原题 #42 ↗</a><span>数据在当前页面处理</span></footer>
+  </main>
+  <dialog id="modal" aria-labelledby="dialog-title">
+    <div class="heading-row"><h2 id="dialog-title">可移植快照</h2><button id="close" class="plain" aria-label="关闭对话框">关闭</button></div>
+    <p>复制当前模板和 HTML。也可以粘贴之前保存的内容，再从快照还原。</p>
+    <label for="packet">快照内容</label>
+    <textarea id="packet" rows="10" spellcheck="false"></textarea>
+    <p id="notice" role="alert"></p>
+    <div class="actions"><button id="copy-packet">复制快照</button><button id="import">从快照还原</button></div>
+  </dialog>
+  <script type="module" src="/main.ts"></script>
+</body>
+</html>
